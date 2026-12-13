@@ -98,6 +98,39 @@ which camera shutters could not catch).
   can be found from timecode alone (cameras whose QR can't be read in the footage, e.g. some RAW formats).
 - No date in the code: take it from the clip. A frame caught mid-change can fail to decode; skip it.
 
+### 1e. iPhone ref QR (since 1.0.3)
+
+Labels a set of reference pictures taken with the phone's own Camera app. The operator taps **Start**,
+takes the pictures, then taps **Done** and screenshots the QR. The pictures are copied off the phone in
+bulk later; a reader finds the screenshot among them and uses its start/end window to group the pictures
+that belong to this setup. The photos and the times in the QR come from the same phone clock, so no sync
+is needed.
+
+JSON, UTF-8, error correction level M (it is read from a PNG screenshot), 4-module quiet zone:
+
+```json
+{"app":"qrslate","v":1,"usage":"iphone_ref","dest":"iphone_reference",
+ "episode":"1","scene":"A38","setup":"A","id":"1_A38A","unit":"main",
+ "shoot_date":"2026-12-13",
+ "start":"2026-12-13T14:02:10+01:00","end":"2026-12-13T14:09:44+01:00"}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `app`, `v` | | `"qrslate"`, `1` |
+| `usage` | string | always `"iphone_ref"` |
+| `dest` | string | `"iphone_reference"` (default) or `"set_ref"`: where the pictures belong |
+| `episode`, `scene`, `setup` | string | as on a normal slate; the scene keeps its marker (`"XA38"`); setup and episode may be `""` |
+| `id` | string | `"1_A38A"`, or `"A38A"` with no episode |
+| `unit` | string | `main`, `second`, `splinter`, `vfx` or `other`; left out when not set |
+| `shoot_date` | string | `YYYY-MM-DD`, the phone date at **Start** (at **Done** when there is no start), so a set that runs past midnight keeps its start day |
+| `start` | string or `null` | local time with UTC offset, to the second; `null` when Start was not tapped (use the previous iPhone ref's `end`) |
+| `end` | string | the **Done** time, same format |
+
+No take, no camera, no note. The start is kept on the phone until **Next setup** or **Reset start**, so
+tapping **Done** again later (after **Back**) gives the same start with a new end; the last screenshot for
+a setup wins.
+
 ### Previous-take slates
 
 Used when a take was shot without a slate. The operator records a separate short clip showing this slate (blue on the phone). `previous_clip: true` means:
