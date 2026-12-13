@@ -100,36 +100,44 @@ which camera shutters could not catch).
 
 ### 1e. iPhone ref QR (since 1.0.3)
 
-Labels a set of reference pictures taken with the phone's own Camera app. The operator taps **Start**,
-takes the pictures, then taps **Done** and screenshots the QR. The pictures are copied off the phone in
-bulk later; a reader finds the screenshot among them and uses its start/end window to group the pictures
-that belong to this setup. The photos and the times in the QR come from the same phone clock, so no sync
-is needed.
+Labels reference pictures taken with the phone's own Camera app. The operator takes the pictures for a
+setup, then screenshots this QR. **Each QR screenshot ends a setup:** the setup is every picture taken
+since the previous QR screenshot. Everything shot after the screenshot belongs to the next setup. The
+pictures are copied off the phone in bulk later; a reader finds the screenshots among them and splits
+the pictures at each one. The screenshot's own capture time is the end of the setup.
+
+As an optional extra, the operator can type the start and end time of the setup by hand
+(**Add times**). Then the QR carries `start` and `end`, and a reader uses that window instead of
+"since the previous QR screenshot".
 
 JSON, UTF-8, error correction level M (it is read from a PNG screenshot), 4-module quiet zone:
 
 ```json
 {"app":"qrslate","v":1,"usage":"iphone_ref","dest":"iphone_reference",
  "episode":"1","scene":"A38","setup":"A","id":"1_A38A","unit":"main",
- "shoot_date":"2026-12-13",
- "start":"2026-12-13T14:02:10+01:00","end":"2026-12-13T14:09:44+01:00"}
+ "shoot_date":"2026-12-13"}
+```
+
+With typed times:
+
+```json
+{..., "shoot_date":"2026-12-13",
+ "start":"2026-12-13T14:02:00+01:00","end":"2026-12-13T14:09:44+01:00"}
 ```
 
 | Field | Type | Notes |
 |---|---|---|
 | `app`, `v` | | `"qrslate"`, `1` |
 | `usage` | string | always `"iphone_ref"` |
-| `dest` | string | `"iphone_reference"` (default) or `"set_ref"`: where the pictures belong |
+| `dest` | string | the folder the pictures go to, typed by the operator (lowercase, `_` for spaces); `"iphone_reference"` when left empty. `"set_ref"` means the setup's set ref folder |
 | `episode`, `scene`, `setup` | string | as on a normal slate; the scene keeps its marker (`"XA38"`); setup and episode may be `""` |
 | `id` | string | `"1_A38A"`, or `"A38A"` with no episode |
 | `unit` | string | `main`, `second`, `splinter`, `vfx` or `other`; left out when not set |
-| `shoot_date` | string | `YYYY-MM-DD`, the phone date at **Start** (at **Done** when there is no start), so a set that runs past midnight keeps its start day |
-| `start` | string or `null` | local time with UTC offset, to the second; `null` when Start was not tapped (use the previous iPhone ref's `end`) |
-| `end` | string | the **Done** time, same format |
+| `shoot_date` | string | `YYYY-MM-DD`: the start's date when times are typed, else the phone date when the QR is shown |
+| `start`, `end` | string | only when typed by hand: local time with UTC offset, to the second. An end earlier than the start is the next day |
 
-No take, no camera, no note. The start is kept on the phone until **Next setup** or **Reset start**, so
-tapping **Done** again later (after **Back**) gives the same start with a new end; the last screenshot for
-a setup wins.
+No take, no camera, no note. A QR made with 1.0.3 before this change may also carry `"start": null`;
+treat it as no typed times.
 
 ### Previous-take slates
 

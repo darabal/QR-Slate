@@ -127,16 +127,16 @@ legend{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transf
 #iref{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;background:var(--ground);overflow-y:auto;
   padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px))}
 #iref .head h2{margin:0;font-family:var(--f-display);font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.ir-id{font-family:var(--f-display);font-weight:700;font-size:min(16vw,64px);line-height:1;text-align:center;white-space:nowrap}
-.ir-dest{font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);text-align:center}
-.ir-msg{font-size:17px;line-height:1.45;text-align:center;margin:0}
-.ir-msg b{font-family:var(--f-mono);font-size:20px}
 .ir-note{font-size:14px;color:var(--mute);text-align:center;margin:0}
-.ir-mid{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .ir-btns{display:flex;flex-direction:column;gap:10px}
 .ir-btns .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ir-btns .act{font-size:18px}
-#iref.is-qr{gap:8px}
+#iref{gap:8px}
+.ir-times{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.ir-times .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ir-times label{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.ir-times input{width:100%;box-sizing:border-box;font-family:var(--f-mono);font-size:16px;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--ground);color:inherit;min-width:0}
+.ir-times .act{font-size:16px}
 #irQr{display:block;margin:0 auto;width:min(calc(100vw - 32px),calc(100vh - 360px));height:min(calc(100vw - 32px),calc(100vh - 360px));border-radius:6px;image-rendering:pixelated}
 .ir-shot{background:var(--accent);color:#111;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;text-align:center;margin:0}
 .ir-shot b{display:block;font-family:var(--f-display);font-size:18px;letter-spacing:.06em;text-transform:uppercase}
@@ -296,9 +296,9 @@ legend{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transf
       <input id="custom" class="small" placeholder="e.g. lens_grid" autocapitalize="none">
     </div>
     <div class="field" id="destWrap" hidden>
-      <label for="dest">Pictures go to</label>
-      <select id="dest"><option value="iphone_reference">iPhone reference</option><option value="set_ref">Set ref</option></select>
-      <p class="hint">Turn Live Photos off for reference pictures.</p>
+      <label for="dest">Folder</label>
+      <input id="dest" class="small" placeholder="iphone_reference" autocapitalize="none" autocomplete="off">
+      <p class="hint">Empty means iphone_reference. Turn Live Photos off for reference pictures.</p>
     </div>
     <div class="field" id="objWrap" hidden>
       <label for="obj">Scanned object</label>
@@ -324,24 +324,22 @@ legend{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transf
 <!-- ============ IPHONE REF ============ -->
 <section id="iref" hidden aria-label="iPhone reference">
   <div class="head"><div class="lft"><h2>iPhone ref</h2></div><div class="r"><button type="button" class="ghost" id="irEdit" aria-label="Back to the slate form">Slate</button></div></div>
-  <div id="irWork" class="ir-mid">
-    <div class="ir-id" id="irId"></div>
-    <div class="ir-dest" id="irDest"></div>
-    <p class="ir-msg" id="irMsg"></p>
-  </div>
-  <div id="irShow" hidden>
-    <canvas id="irQr" width="1000" height="1000" aria-label="QR code to screenshot"></canvas>
-  </div>
-  <p class="ir-shot" id="irShot" hidden><b>Take a screenshot now</b>side button + volume up. Only after all the pictures for this setup: the screenshot closes the set.</p>
-  <p class="ir-read" id="irRead" hidden></p>
-  <p class="ir-note" id="irNoStart" hidden>No start time: the previous iPhone ref's end is used.</p>
-  <div class="ir-btns">
-    <button type="button" class="primary" id="irStart">Start</button>
-    <button type="button" class="primary" id="irDone" hidden>Done</button>
+  <p class="ir-shot" id="irShot"><b>Screenshot after the pictures</b>Take the pictures for this setup first, then screenshot this QR (side button + volume up). Everything you shoot after the screenshot goes to the next setup.</p>
+  <div id="irShow"><canvas id="irQr" width="1000" height="1000" aria-label="QR code to screenshot"></canvas></div>
+  <p class="ir-read" id="irRead"></p>
+  <div class="ir-times" id="irTimes" hidden>
+    <p class="ir-note">Optional: type when this setup's pictures started and ended. Without times, the setup is every picture since the previous QR screenshot.</p>
     <div class="row">
-      <button type="button" class="act" id="irBack" hidden>Back</button>
-      <button type="button" class="act" id="irReset">Reset start</button>
-      <button type="button" class="act" id="irNext">Next setup</button>
+      <label>Start<input type="time" step="1" id="irT0"></label>
+      <label>End<input type="time" step="1" id="irT1"></label>
+    </div>
+    <p class="err" id="irTErr" hidden></p>
+    <div class="row"><button type="button" class="act go" id="irTSet">Use times</button><button type="button" class="act" id="irTClear">Clear times</button></div>
+  </div>
+  <div class="ir-btns">
+    <div class="row">
+      <button type="button" class="act" id="irTimesBtn">Edit times</button>
+      <button type="button" class="act go" id="irNext">Next setup</button>
     </div>
   </div>
 </section>
@@ -457,7 +455,7 @@ function fillForm(v,tk){
   $("tk").value=tk!=null?tk:"";
   var preset=PRESETS.indexOf(v.use)>=0&&v.use!=="scene_ref";   // scene_ref left the list in 1.0; old slates show as custom
   $("use").value=preset?v.use:"__custom";
-  $("custom").value=preset?"":v.use;$("obj").value=v.obj||"";$("dest").value=v.dest==="set_ref"?"set_ref":"iphone_reference";
+  $("custom").value=preset?"":v.use;$("obj").value=v.obj||"";$("dest").value=v.dest&&v.dest!=="iphone_reference"?v.dest:"";
   $("note").value=v.note||"";noteOpen=!!v.note;mkOpen=false;$("noteWarn").hidden=true;
   $("err").hidden=true;
   if(document.activeElement!==$("dayc"))$("dayc").value=dayCode(DAY);$("unit").value=UNITS[DAY.unit]?DAY.unit:"";
@@ -470,7 +468,7 @@ function readForm(){
     su:use==="scene_ref"?"":$("su").value.trim().toUpperCase(),
     tk:t>0?t:takeDefault(use),use:use,obj:use==="photogrammetry"?clean($("obj").value):"",
     cam:"",   // camera names left the form in 1.0
-    dest:use==="iphone_ref"?$("dest").value:"",
+    dest:use==="iphone_ref"?(clean($("dest").value)||"iphone_reference"):"",
     note:NOTE_USES.indexOf(use)<0&&PRESETS.indexOf(use)>=0?"":$("note").value.trim()};
 }
 function syncNotes(){
@@ -496,7 +494,7 @@ function syncForm(){
   $("make").textContent=ne?"Update note":"Make slate";
   syncNotes();
 }
-["ep","sc","su","tk","custom","obj"].forEach(function(id){$(id).addEventListener("input",syncForm)});
+["ep","sc","su","tk","custom","obj","dest"].forEach(function(id){$(id).addEventListener("input",syncForm)});
 ["mk","su"].forEach(function(id){$(id).addEventListener("change",syncForm)});
 $("note").addEventListener("input",syncNotes);
 $("use").addEventListener("change",function(){$("tk").value="";syncForm();var u=$("use").value;
@@ -538,43 +536,44 @@ $("noteCancel").onclick=function(){noteEdit=false;show("slate");renderSlate()};
 function fail(msg){$("err").textContent=msg;$("err").hidden=false;return true}
 
 /* ---------- iPhone ref ----------
-   Labels reference pictures taken with the phone's own Camera app. Start keeps its time (local storage,
-   so it survives switching to the Camera app or a reload); Done shows a JSON QR to screenshot after the
-   pictures. The reader groups the pictures between start and end (see docs/qr-format.md 1d). */
-var IR=store.get("iref",null)||{};   // {id, start, end, qr}
+   Labels reference pictures taken with the phone's own Camera app. The QR is screenshotted AFTER the
+   pictures: each QR screenshot ends a setup, and the setup is every picture since the previous QR
+   screenshot. Start/end times typed by hand are optional (see docs/qr-format.md 1e). */
+var IR=store.get("iref",null)||{};   // {id, start, end}: hand-typed times for the current setup
 function irId(){return slateId(S)+"|"+(S.dest||"iphone_reference")}
 function irSave(){store.set("iref",IR)}
 function hms(iso){return iso?iso.slice(11,19):""}
 function irPayload(){
-  var p={app:"qrslate",v:1,usage:"iphone_ref",dest:S.dest==="set_ref"?"set_ref":"iphone_reference",
+  var p={app:"qrslate",v:1,usage:"iphone_ref",dest:S.dest||"iphone_reference",
     episode:S.ep,scene:S.sc,setup:S.su,id:slateId(S)};
   if(DAY.unit)p.unit=DAY.unit;
-  p.shoot_date=(IR.start||IR.end).slice(0,10);   // the day the set started (a set past midnight keeps its start day)
-  p.start=IR.start||null;p.end=IR.end;
+  p.shoot_date=(IR.start||isoLocal(new Date())).slice(0,10);
+  if(IR.start&&IR.end){p.start=IR.start;p.end=IR.end}
   return JSON.stringify(p)}
-function goIref(){if(IR.id!==irId())IR={id:irId()};irSave();show("iref");renderIref()}
+function goIref(){if(IR.id!==irId())IR={id:irId()};irSave();$("irTimes").hidden=true;show("iref");renderIref()}
 function renderIref(){
-  var qr=!!IR.qr,started=!!IR.start;
-  $("iref").classList.toggle("is-qr",qr);
-  $("irWork").hidden=qr;$("irShow").hidden=$("irShot").hidden=$("irRead").hidden=!qr;
-  $("irId").textContent=slateId(S);$("irDest").textContent=S.dest==="set_ref"?"Set ref":"iPhone reference";
-  $("irMsg").innerHTML=started?"Started <b>"+hms(IR.start)+"</b>. Take your reference pictures, then come back and tap Done."
-    :"Tap Start, then take your reference pictures with the Camera app.";
-  $("irStart").hidden=qr||started;$("irDone").hidden=qr;
-  $("irDone").className=started?"primary":"act";   // Done without Start is allowed, but Start comes first
-  $("irBack").hidden=!qr;$("irReset").hidden=qr||!started;
+  var timed=!!(IR.start&&IR.end);
+  $("irRead").innerHTML="<b>"+esc(slateId(S))+"</b> · "+esc(S.dest||"iphone_reference")+"<br>"+
+    (timed?hms(IR.start)+" – "+hms(IR.end):"since the previous QR")+(dayInfoText(DAY)?" · "+esc(dayInfoText(DAY)):"");
+  $("irTimesBtn").textContent=$("irTimes").hidden?(timed?"Edit times":"Add times"):"Hide times";
   $("irNext").disabled=suToN(S.su||"")>=SETUP_MAX;
-  $("irNoStart").hidden=!qr||started;
-  if(qr){
-    $("irRead").innerHTML="<b>"+esc(slateId(S))+"</b> · "+(S.dest==="set_ref"?"set ref":"iPhone reference")+"<br>"+
-      (started?hms(IR.start):"no start")+" – "+hms(IR.end)+(dayInfoText(DAY)?" · "+esc(dayInfoText(DAY)):"");
-    drawQR(IR.qr,$("irQr"),4,"M")}   // full 4-module quiet zone: read from a screenshot, so size is free
-}
-$("irStart").onclick=function(){IR.start=isoLocal(new Date());IR.end=null;IR.qr=null;irSave();renderIref()};
-$("irDone").onclick=function(){IR.end=isoLocal(new Date());IR.qr=irPayload();irSave();renderIref()};
-$("irBack").onclick=function(){IR.qr=null;irSave();renderIref()};   // more pictures: same start, Done again later
-$("irReset").onclick=function(){IR={id:irId()};irSave();renderIref()};
-$("irNext").onclick=function(){var n=suToN(S.su||"");if(n>=SETUP_MAX)return;S.su=nToSu(n+1);S.note="";save();IR={id:irId()};irSave();renderIref()};
+  drawQR(irPayload(),$("irQr"),4,"M")}   // full 4-module quiet zone: read from a screenshot, so size is free
+function irAt(day,t){   // "2026-12-13" + "14:02" or "14:02:10" -> local ISO with offset
+  var d=day.split("-"),h=t.split(":");
+  return isoLocal(new Date(+d[0],+d[1]-1,+d[2],+h[0],+h[1],+(h[2]||0)))}
+$("irTimesBtn").onclick=function(){var x=$("irTimes");x.hidden=!x.hidden;
+  if(!x.hidden){$("irT0").value=hms(IR.start);$("irT1").value=hms(IR.end);$("irTErr").hidden=true}
+  renderIref();if(!x.hidden)try{x.scrollIntoView({block:"center"})}catch(e){}};
+$("irTSet").onclick=function(){
+  var t0=$("irT0").value,t1=$("irT1").value,e=$("irTErr");
+  if(!t0||!t1){e.textContent="Type both a start and an end time.";e.hidden=false;return}
+  var day=IR.start?IR.start.slice(0,10):isoLocal(new Date()).slice(0,10),st=irAt(day,t0),en=irAt(day,t1);
+  if(t1.length<8)t1+=":00";if(t0.length<8)t0+=":00";
+  if(t1<=t0){var n=new Date(+day.slice(0,4),+day.slice(5,7)-1,+day.slice(8,10)+1);   // ends past midnight
+    en=irAt(n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate()),t1)}
+  IR.start=st;IR.end=en;irSave();e.hidden=true;$("irTimes").hidden=true;renderIref()};
+$("irTClear").onclick=function(){IR={id:irId()};irSave();$("irT0").value=$("irT1").value="";$("irTErr").hidden=true;renderIref()};
+$("irNext").onclick=function(){var n=suToN(S.su||"");if(n>=SETUP_MAX)return;S.su=nToSu(n+1);S.note="";save();IR={id:irId()};irSave();$("irTimes").hidden=true;renderIref()};
 $("irEdit").onclick=function(){noteEdit=false;goForm()};
 
 /* ---------- slate ---------- */
@@ -738,7 +737,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&(!$
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 
 $("stVer").textContent="v"+APP_VERSION;
-if(S.use==="iphone_ref"&&IR.id===irId()&&(IR.start||IR.qr)){show("iref");renderIref()}   // back from the Camera app or a reload
+if(S.use==="iphone_ref"&&IR.id===irId()){show("iref");renderIref()}   // back from the Camera app or a reload
 else goForm();
 })();
 </script>
