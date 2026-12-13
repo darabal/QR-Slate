@@ -98,6 +98,47 @@ which camera shutters could not catch).
   can be found from timecode alone (cameras whose QR can't be read in the footage, e.g. some RAW formats).
 - No date in the code: take it from the clip. A frame caught mid-change can fail to decode; skip it.
 
+### 1e. iPhone ref QR (since 1.0.3)
+
+Labels reference pictures taken with the phone's own Camera app. The operator takes the pictures for a
+setup, then screenshots this QR. **Each QR screenshot ends a setup:** the setup is every picture taken
+since the previous QR screenshot. Everything shot after the screenshot belongs to the next setup. The
+pictures are copied off the phone in bulk later; a reader finds the screenshots among them and splits
+the pictures at each one. The screenshot's own capture time is the end of the setup.
+
+As an optional extra, the operator can type the start and end time of the setup by hand
+(**Add times**). Then the QR carries `start` and `end`, and a reader uses that window instead of
+"since the previous QR screenshot".
+
+JSON, UTF-8, error correction level M (it is read from a PNG screenshot), 4-module quiet zone:
+
+```json
+{"app":"qrslate","v":1,"usage":"iphone_ref","dest":"iphone_reference",
+ "episode":"1","scene":"A38","setup":"A","id":"1_A38A","unit":"main",
+ "shoot_date":"2026-12-13"}
+```
+
+With typed times:
+
+```json
+{..., "shoot_date":"2026-12-13",
+ "start":"2026-12-13T14:02:00+01:00","end":"2026-12-13T14:09:44+01:00"}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `app`, `v` | | `"qrslate"`, `1` |
+| `usage` | string | always `"iphone_ref"` |
+| `dest` | string | the folder the pictures go to, typed by the operator (lowercase, `_` for spaces); `"iphone_reference"` when left empty. `"set_ref"` means the setup's set ref folder |
+| `episode`, `scene`, `setup` | string | as on a normal slate; the scene keeps its marker (`"XA38"`); setup and episode may be `""` |
+| `id` | string | `"1_A38A"`, or `"A38A"` with no episode |
+| `unit` | string | `main`, `second`, `splinter`, `vfx` or `other`; left out when not set |
+| `shoot_date` | string | `YYYY-MM-DD`: the start's date when times are typed, else the phone date when the QR is shown |
+| `start`, `end` | string | only when typed by hand: local time with UTC offset, to the second. An end earlier than the start is the next day |
+
+No take, no camera, no note. A QR made with 1.0.3 before this change may also carry `"start": null`;
+treat it as no typed times.
+
 ### Previous-take slates
 
 Used when a take was shot without a slate. The operator records a separate short clip showing this slate (blue on the phone). `previous_clip: true` means:
